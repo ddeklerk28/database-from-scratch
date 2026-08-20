@@ -44,12 +44,12 @@ class Pager:
         Returns bytes of length PAGE_SIZE. If the page doesn't exist yet,
         raises IndexError.
         """
-        # TODO:
-        #  1. bounds-check: page_num must be < self._num_pages
-        #  2. seek to page_num * PAGE_SIZE
-        #  3. read PAGE_SIZE bytes
-        #  4. return as bytes
-        raise NotImplementedError
+        if page_num >= self._num_pages:
+            raise IndexError(f"Page {page_num} does not exist")
+        offset = page_num * PAGE_SIZE
+        self._fh.seek(offset)
+        page_bytes = self._fh.read(PAGE_SIZE)
+        return page_bytes
 
     def write_page(self, page_num, data):
         """
@@ -59,36 +59,45 @@ class Pager:
         If page_num is in the middle of a gap (e.g., you've written pages 0, 2
         but never 1), that's an error — pages must be allocated in order.
         """
-        # TODO:
-        #  1. bounds-check: data must be exactly PAGE_SIZE bytes
-        #  2. if page_num > self._num_pages, raise an error (can't skip pages)
-        #  3. if page_num == self._num_pages, you're allocating a new page
-        #     (increment self._num_pages)
-        #  4. seek to page_num * PAGE_SIZE
-        #  5. write all PAGE_SIZE bytes
-        raise NotImplementedError
+        if len(data) != PAGE_SIZE:
+            raise ValueError(f"Data must be exactly {PAGE_SIZE} bytes, got {len(data)} bytes")
+        if page_num > self._num_pages:
+            raise ValueError(f"Cannot skip pages, please use existing page number, or next available page {self._num_pages}")
+        if page_num == self._num_pages:
+            self._num_pages += 1
+
+        offset = page_num * PAGE_SIZE
+        self._fh.seek(offset)
+        self._fh.write(data)
 
     def allocate_page(self):
         """Allocate a brand new empty page and return its page number."""
-        # TODO: this is a convenience method.
-        #  1. figure out what the new page number will be (== current _num_pages)
-        #  2. write an empty page at that location
-        #  3. increment _num_pages
-        #  4. return the page number
-        # Hint: an empty page is just PAGE_SIZE zero bytes
-        raise NotImplementedError
+        new_page_number = self._num_pages
+        offset = new_page_number * PAGE_SIZE
+        empty_bytes = b'\x00' * PAGE_SIZE
+
+        self._fh.seek(offset)
+        self._fh.write(empty_bytes)
+        self._num_pages += 1
+
+        return new_page_number
 
     def num_pages(self):
         """Return the number of pages currently in the file."""
-        # TODO: just return self._num_pages
-        raise NotImplementedError
+        return self._num_pages
 
     def close(self):
-        # TODO: flush and close the file handle
-        raise NotImplementedError
+        self._fh.flush()
+        self._fh.close()
 
     def __enter__(self):
         return self
 
     def __exit__(self, exc_type, exc, tb):
         self.close()
+
+    def __len__(self):
+        return self._num_pages
+
+    def __str__(self):
+        return f"Pager(path: {self.path}, size: {self._num_pages * PAGE_SIZE} bytes, pages: {self._num_pages})"

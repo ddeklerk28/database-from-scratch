@@ -86,11 +86,11 @@ class HeapFile:
         self._fh.write(record_bytes)
 
     def close(self):
-        # TODO: flush and close the file handle
-        raise NotImplementedError
+        self._fh.flush()
+        self._fh.close()
 
     def __enter__(self):
         return self
 
     def __exit__(self, exc_type, exc, tb):
-        self._fh.close()
+        self.close()
