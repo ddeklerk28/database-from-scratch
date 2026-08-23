@@ -43,6 +43,9 @@ def exec_exercise_3():
     print(f"Created empty slotted page: {page}")
     print(f"Header contents: {page._data[0:4].hex()}")
     print(f"header contents: {page._read_header()}")
+    print(f"num_slots: {page.num_slots()}")
+    print(f"slot_bytes_offset: {page._slot_byte_offset(1)}")
+    print(f"bytes: {page.to_bytes()}")
     print(f"Page has {len(page._data)} bytes")
 
 

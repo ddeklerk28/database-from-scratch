@@ -65,7 +65,8 @@ class SlottedPage:
     def num_slots(self):
         """How many records are currently stored in this page."""
         # TODO: read the header, return num_slots
-        raise NotImplementedError
+        header = self._read_header()
+        return header[0]
 
     def _slot_byte_offset(self, slot_number):
         """
@@ -131,5 +132,4 @@ class SlottedPage:
 
     def to_bytes(self):
         """Return the full PAGE_SIZE page as immutable bytes."""
-        # TODO: return bytes(self._data)
-        raise NotImplementedError
+        return bytes(self._data)
