@@ -50,13 +50,13 @@ class SlottedPage:
     def create_empty(cls):
         """Create a brand new empty page."""
         page = SlottedPage(bytearray(PAGE_SIZE))
-        page._write_header(0, PAGE_SIZE)
+        page._write_header(0, HEADER_SIZE)
         return page
 
     def _read_header(self):
         """Return (num_slots, free_space_start)."""
-        # TODO: unpack HEADER_FORMAT from self._data[0:HEADER_SIZE]
-        raise NotImplementedError
+        num_slots, free_space_offset = struct.unpack(HEADER_FORMAT, self._data[0:HEADER_SIZE])
+        return num_slots, free_space_offset
 
     def _write_header(self, num_slots, free_space_offset):
         new_header_bytes = struct.pack(HEADER_FORMAT, num_slots, free_space_offset)
