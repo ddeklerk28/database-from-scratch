@@ -1,5 +1,6 @@
 from exercise_1_heap_file.heap_file import HeapFile
-from exercise_2_paging.pager import Pager, PAGE_SIZE
+from exercise_2_paging.pager import Pager
+from exercise_3_slotted_pages.slotted_page import SlottedPage, PAGE_SIZE
 
 
 def exec_exercise_1():
@@ -34,9 +35,20 @@ def exec_exercise_2():
         page_data = b'Y' * PAGE_SIZE
         pager.write_page(1, page_data)
         print(pager)
+
+
+def exec_exercise_3():
+    # Test SlottedPage creation
+    page = SlottedPage.create_empty()
+    print(f"Created empty slotted page: {page}")
+    print(f"Header contents: {page._data[0:4].hex()}")
+    print(f"Page has {len(page._data)} bytes")
+
+
 def main():
     # exec_exercise_1()
-    exec_exercise_2()
+    # exec_exercise_2()
+    exec_exercise_3()
 
 if __name__ == "__main__":
     main()
