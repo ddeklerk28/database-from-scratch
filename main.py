@@ -46,6 +46,7 @@ def exec_exercise_3():
     print(f"num_slots: {page.num_slots()}")
     print(f"slot_bytes_offset: {page._slot_byte_offset(1)}")
     print(f"bytes: {page.to_bytes()}")
+    print(f"free space: {page.free_space()}")
     print(f"Page has {len(page._data)} bytes")
 
 

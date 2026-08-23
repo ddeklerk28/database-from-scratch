@@ -71,11 +71,7 @@ class SlottedPage:
     def _slot_byte_offset(self, slot_number):
         """
         Byte offset in the page where slot `slot_number`'s (offset, length)
-        entry lives.
-
-        Slot 0 is the LAST SLOT_SIZE bytes of the page. Slot 1 is right
-        before it. In general slot i occupies:
-            [ PAGE_SIZE - (i+1)*SLOT_SIZE : PAGE_SIZE - i*SLOT_SIZE ]
+        entry lives
         """
         return PAGE_SIZE - (slot_number + 1) * SLOT_SIZE
 
@@ -93,11 +89,8 @@ class SlottedPage:
         and the start of the slot array) -- BEFORE accounting for a new
         record you might be about to insert.
         """
-        # TODO:
-        #  num_slots, free_space_start = self._read_header()
-        #  slot_array_start = PAGE_SIZE - num_slots * SLOT_SIZE
-        #  return slot_array_start - free_space_start
-        raise NotImplementedError
+        num_slots, free_space_offset = self._read_header()
+        return PAGE_SIZE - (num_slots * SLOT_SIZE) - free_space_offset
 
     def insert(self, record_bytes):
         """
