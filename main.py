@@ -40,14 +40,24 @@ def exec_exercise_2():
 def exec_exercise_3():
     # Test SlottedPage creation
     page = SlottedPage.create_empty()
-    print(f"Created empty slotted page: {page}")
-    print(f"Header contents: {page._data[0:4].hex()}")
     print(f"header contents: {page._read_header()}")
     print(f"num_slots: {page.num_slots()}")
-    print(f"slot_bytes_offset: {page._slot_byte_offset(1)}")
-    print(f"bytes: {page.to_bytes()}")
     print(f"free space: {page.free_space()}")
-    print(f"Page has {len(page._data)} bytes")
+
+    # Some test records
+    record1 = b'Hello'
+    record2 = b'World!'
+
+    slot1 = page.insert(record1)
+    slot2 = page.insert(record2)
+
+    print(f"read slot: {page._read_slot(slot1)}")
+    print(f"read slot: {page._read_slot(slot2)}")
+
+    print(f"header contents: {page._read_header()}")
+    print(f"num_slots: {page.num_slots()}")
+    print(f"free space: {page.free_space()}")
+    print(f"bytes: {page.to_bytes()}")
 
 
 def main():

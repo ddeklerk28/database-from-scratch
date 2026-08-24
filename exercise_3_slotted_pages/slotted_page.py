@@ -64,7 +64,6 @@ class SlottedPage:
 
     def num_slots(self):
         """How many records are currently stored in this page."""
-        # TODO: read the header, return num_slots
         header = self._read_header()
         return header[0]
 
@@ -77,11 +76,14 @@ class SlottedPage:
 
     def _read_slot(self, slot_number):
         """Return (record_offset, record_length) for a given slot number."""
-        # TODO:
-        #  1. bounds-check: slot_number must be < self.num_slots()
-        #  2. offset = self._slot_byte_offset(slot_number)
-        #  3. unpack SLOT_FORMAT from self._data[offset:offset+SLOT_SIZE]
-        raise NotImplementedError
+        if slot_number >= self.num_slots():
+            raise IndexError(f"slot number {slot_number} does not exist yet")
+
+        offset = self._slot_byte_offset(slot_number)
+        slot_bytes = self._data[offset:offset+SLOT_SIZE]
+
+        record_offset, record_length = struct.unpack(SLOT_FORMAT, slot_bytes)
+        return record_offset, record_length
 
     def free_space(self):
         """
@@ -101,20 +103,27 @@ class SlottedPage:
         Raises PageFullError if there isn't room for the record AND its
         new slot entry.
         """
-        # TODO:
-        #  1. required = len(record_bytes) + SLOT_SIZE
-        #     (you need room for the record itself AND the new slot pointing
-        #     to it -- both eat into free_space)
-        #  2. if self.free_space() < required: raise PageFullError(...)
-        #  3. num_slots, free_space_start = self._read_header()
-        #  4. write record_bytes into self._data starting at free_space_start
-        #  5. this record's slot number is `num_slots` (the count BEFORE
-        #     incrementing) -- write a slot entry (free_space_start, len(record_bytes))
-        #     at self._slot_byte_offset(num_slots)
-        #  6. update the header: free_space_start += len(record_bytes),
-        #     num_slots += 1
-        #  7. return the new slot number
-        raise NotImplementedError
+        required_space = len(record_bytes) + SLOT_SIZE
+        if self.free_space() < required_space:
+            raise PageFullError(f"Not enough space to insert new record")
+
+        num_slots, free_space_offset = self._read_header()
+
+        record_offset = free_space_offset
+        record_length = len(record_bytes)
+        record_slot_number = num_slots
+
+        slot_bytes = struct.pack(SLOT_FORMAT, record_offset, record_length)
+        slot_byte_offset = self._slot_byte_offset(record_slot_number)
+
+        self._data[slot_byte_offset:slot_byte_offset+SLOT_SIZE] = slot_bytes
+        self._data[record_offset:record_offset + record_length] = record_bytes
+
+        free_space_offset += record_length
+        num_slots += 1
+        self._write_header(num_slots, free_space_offset)
+
+        return record_slot_number
 
     def read(self, slot_number):
         """Return the raw bytes stored at `slot_number`."""
