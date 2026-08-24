@@ -127,10 +127,8 @@ class SlottedPage:
 
     def read(self, slot_number):
         """Return the raw bytes stored at `slot_number`."""
-        # TODO:
-        #  1. offset, length = self._read_slot(slot_number)
-        #  2. return bytes(self._data[offset:offset + length])
-        raise NotImplementedError
+        record_offset, record_length = self._read_slot(slot_number)
+        return bytes(self._data[record_offset:record_offset + record_length])
 
     def to_bytes(self):
         """Return the full PAGE_SIZE page as immutable bytes."""

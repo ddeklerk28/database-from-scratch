@@ -59,6 +59,9 @@ def exec_exercise_3():
     print(f"free space: {page.free_space()}")
     print(f"bytes: {page.to_bytes()}")
 
+    read_record1 = page.read(slot1)
+    print(f"read_record1: {read_record1}")
+
 
 def main():
     # exec_exercise_1()
